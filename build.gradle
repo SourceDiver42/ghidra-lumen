@@ -1,0 +1,30 @@
+// Ghidra extension build script.
+// Set GHIDRA_INSTALL_DIR environment variable or Gradle property to your Ghidra installation path.
+//
+// Build:
+//   export GHIDRA_INSTALL_DIR=/path/to/ghidra
+//   gradle
+//
+// The resulting zip will be in dist/
+
+def ghidraInstallDir
+
+if (System.env.GHIDRA_INSTALL_DIR) {
+    ghidraInstallDir = System.env.GHIDRA_INSTALL_DIR
+} else if (project.hasProperty("GHIDRA_INSTALL_DIR")) {
+    ghidraInstallDir = project.getProperty("GHIDRA_INSTALL_DIR")
+}
+
+if (ghidraInstallDir) {
+    apply from: new File(ghidraInstallDir).getCanonicalPath() + "/support/buildExtension.gradle"
+} else {
+    throw new GradleException("GHIDRA_INSTALL_DIR is not defined. Set it as an env var or in gradle.properties.")
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // No extra dependencies — uses only JRE + Ghidra APIs
+}
