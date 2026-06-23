@@ -16,6 +16,7 @@ import ghidra.util.exception.CancelledException;
 import ghidra.util.exception.InvalidInputException;
 import ghidra.util.task.TaskLauncher;
 
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,6 +33,7 @@ import java.util.List;
 //@formatter:on
 public class LumenPlugin extends ProgramPlugin {
 
+    // Option keys — also referenced by LumenSettingsDialog
     static final String OPTIONS_CATEGORY = "Lumen";
     static final String OPT_HOST      = "host";
     static final String OPT_PORT      = "port";
@@ -45,6 +47,10 @@ public class LumenPlugin extends ProgramPlugin {
         registerOptions();
         createActions();
     }
+
+    // -------------------------------------------------------------------------
+    // Setup
+    // -------------------------------------------------------------------------
 
     private void registerOptions() {
         ToolOptions opts = tool.getOptions(OPTIONS_CATEGORY);
@@ -104,12 +110,16 @@ public class LumenPlugin extends ProgramPlugin {
         );
     }
 
+    // -------------------------------------------------------------------------
+    // Pull
+    // -------------------------------------------------------------------------
+
     private void pullFunctionNames() {
         Program program = currentProgram;
         if (program == null) return;
 
         LumenClient client = createClient();
-        int[] stats = {0, 0};
+        int[] stats = {0, 0};  // [found, applied]
         String[] errorHolder = {null};
 
         TaskLauncher.launchModal("Pulling Function Names from Lumen", monitor -> {
@@ -153,11 +163,13 @@ public class LumenPlugin extends ProgramPlugin {
                         PulledFunction pf = results.get(j);
                         if (!pf.found || pf.name == null || pf.name.isEmpty()) continue;
                         Function f = funcs.get(j);
+                        // Only rename auto-generated names to avoid overwriting user work
                         if (f.getSymbol().getSource() == SourceType.DEFAULT) {
                             try {
                                 f.setName(pf.name, SourceType.ANALYSIS);
                                 stats[1]++;
                             } catch (InvalidInputException | ghidra.util.exception.DuplicateNameException e) {
+                                // Skip functions where the name conflicts
                             }
                         }
                     }
@@ -185,11 +197,111 @@ public class LumenPlugin extends ProgramPlugin {
         }
     }
 
+    // -------------------------------------------------------------------------
+    // Push
+    // -------------------------------------------------------------------------
+
     private void pushFunctionNames() {
-        Msg.showInfo(getClass(), null, "Lumen", "Push not yet implemented.");
+        Program program = currentProgram;
+        if (program == null) return;
+
+        LumenClient client = createClient();
+        int[] stats = {0, 0};  // [pushed, new_on_server]
+        String[] errorHolder = {null};
+
+        TaskLauncher.launchModal("Pushing Function Names to Lumen", monitor -> {
+            try {
+                FunctionManager fm = program.getFunctionManager();
+                List<FunctionInfo> infos = new ArrayList<>();
+
+                monitor.setMessage("Collecting named functions…");
+                monitor.setMaximum(fm.getFunctionCount());
+                int i = 0;
+                for (Function f : fm.getFunctions(true)) {
+                    monitor.checkCancelled();
+                    monitor.setProgress(i++);
+                    // Only push functions with a user/analysis-assigned name
+                    if (f.getSymbol().getSource() == SourceType.DEFAULT) continue;
+                    if (f.isThunk()) continue;
+                    byte[] hash = FunctionHasher.computeHash(f, program);
+                    infos.add(new FunctionInfo(
+                        f.getEntryPoint(), f.getName(), f.getBody().getNumAddresses(), hash));
+                }
+
+                if (infos.isEmpty()) {
+                    errorHolder[0] = "NONE";  // sentinel: no functions to push
+                    return;
+                }
+
+                stats[0] = infos.size();
+
+                String filePath = program.getExecutablePath();
+                if (filePath == null) filePath = "";
+                byte[] md5 = parseMd5(program.getExecutableMD5());
+                String hostname = localHostname();
+
+                monitor.setMessage("Connecting to Lumen server…");
+                client.connect();
+
+                monitor.setMessage("Pushing " + infos.size() + " functions…");
+                long[] results = client.pushFunctions(infos, "", filePath, md5, hostname);
+                client.disconnect();
+
+                for (long status : results) {
+                    if (status == 1) stats[1]++;
+                }
+
+            } catch (CancelledException ignored) {
+            } catch (Exception e) {
+                errorHolder[0] = e.getMessage();
+            } finally {
+                client.disconnect();
+            }
+        });
+
+        if ("NONE".equals(errorHolder[0])) {
+            Msg.showInfo(getClass(), null, "Lumen",
+                "No user-defined function names to push.\n" +
+                "Rename some functions first (auto-generated FUN_xxx names are skipped).");
+        } else if (errorHolder[0] != null) {
+            Msg.showError(getClass(), null, "Lumen Error", errorHolder[0]);
+        } else if (stats[0] > 0) {
+            Msg.showInfo(getClass(), null, "Lumen",
+                "Pushed " + stats[0] + " functions; " + stats[1] + " were new to the server.");
+        }
     }
 
+    // -------------------------------------------------------------------------
+    // Settings
+    // -------------------------------------------------------------------------
+
     private void openSettings() {
-        Msg.showInfo(getClass(), null, "Lumen", "Settings not yet implemented.");
+        LumenSettingsDialog dlg = new LumenSettingsDialog(tool);
+        tool.showDialog(dlg);
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    private static byte[] parseMd5(String hex) {
+        if (hex == null || hex.length() != 32) return new byte[16];
+        try {
+            byte[] out = new byte[16];
+            for (int i = 0; i < 16; i++) {
+                out[i] = (byte) Integer.parseInt(hex.substring(i * 2, i * 2 + 2), 16);
+            }
+            return out;
+        } catch (NumberFormatException e) {
+            return new byte[16];
+        }
+    }
+
+    private static String localHostname() {
+        try {
+            return InetAddress.getLocalHost().getHostName();
+        } catch (Exception e) {
+            return "ghidra";
+        }
     }
 }
