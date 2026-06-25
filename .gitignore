@@ -1,0 +1,19 @@
+# Claude Code
+.claude/
+
+# Gradle build output
+build/
+dist/
+.gradle/
+
+# Gradle wrapper cache (keep the jar/scripts themselves)
+gradle/wrapper/gradle-wrapper.jar.tmp
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
