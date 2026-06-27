@@ -18,26 +18,7 @@ jobs:
           matrix=$(curl -sf \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/NationalSecurityAgency/ghidra/releases?per_page=4" \
-          | python3 -c "
-import json, sys
-releases = json.load(sys.stdin)
-include = []
-for r in releases:
-    if r.get('prerelease') or r.get('draft'):
-        continue
-    version = r['tag_name'].removeprefix('Ghidra_').removesuffix('_build')
-    asset = next(
-        (a for a in r['assets']
-         if a['name'].endswith('.zip') and 'PUBLIC' in a['name']),
-        None
-    )
-    if asset:
-        include.append({
-            'ghidra-version': version,
-            'ghidra-url': asset['browser_download_url'],
-        })
-print(json.dumps({'include': include[:4]}))
-")
+          | jq -c '[.[] | select(.prerelease == false and .draft == false) | . as $r | first(.assets[] | select(.name | test("PUBLIC.*\\.zip$"))) as $a | select($a) | {"ghidra-version": ($r.tag_name | ltrimstr("Ghidra_") | rtrimstr("_build")), "ghidra-url": $a.browser_download_url}] | {include: .[:4]}')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   build:
