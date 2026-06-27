@@ -15,11 +15,10 @@ jobs:
       - name: Fetch latest releases from GitHub API
         id: resolve
         run: |
-          apt-get install -y -qq jq
           matrix=$(curl -sf \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/NationalSecurityAgency/ghidra/releases?per_page=4" \
-          | jq -c '[.[] | select(.prerelease == false and .draft == false) | . as $r | first(.assets[] | select(.name | test("PUBLIC.*\\.zip$"))) as $a | select($a) | {"ghidra-version": ($r.tag_name | ltrimstr("Ghidra_") | rtrimstr("_build")), "ghidra-url": $a.browser_download_url}] | {include: .[:4]}')
+          | python3 -c 'import json,sys;rs=[r for r in json.load(sys.stdin) if not r.get("prerelease") and not r.get("draft")];get_url=lambda r:next((a["browser_download_url"] for a in r["assets"] if a["name"].endswith(".zip") and "PUBLIC" in a["name"]),None);inc=[{"ghidra-version":r["tag_name"].removeprefix("Ghidra_").removesuffix("_build"),"ghidra-url":get_url(r)} for r in rs if get_url(r)];print(json.dumps({"include":inc[:4]}))')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   build:
