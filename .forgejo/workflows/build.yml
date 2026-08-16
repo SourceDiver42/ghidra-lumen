@@ -63,6 +63,11 @@ jobs:
           key: gradle-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
 
+      - name: Run tests
+        env:
+          GHIDRA_INSTALL_DIR: ${{ github.workspace }}/ghidra-${{ matrix.ghidra-version }}
+        run: ./gradlew test --no-daemon
+
       - name: Build extension
         env:
           GHIDRA_INSTALL_DIR: ${{ github.workspace }}/ghidra-${{ matrix.ghidra-version }}

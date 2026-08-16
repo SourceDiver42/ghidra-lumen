@@ -26,5 +26,30 @@ repositories {
 }
 
 dependencies {
-    // No extra dependencies — uses only JRE + Ghidra APIs
+    // Main code uses only the JRE and Ghidra APIs — nothing is bundled into the extension.
+    //
+    // Tests read the golden corpus as JSON. Ghidra does ship Gson
+    // (Framework/Generic/lib/gson-*.jar, reachable via buildExtension.gradle's `api`
+    // configuration), but it is declared explicitly so the tests do not silently depend on
+    // which jars a given Ghidra release happens to bundle.
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'com.google.code.gson:gson:2.11.0'
+}
+
+// buildExtension.gradle's zipSource task only picks up src/main/java, so tests are not
+// shipped in the extension zip.
+test {
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}
+
+// buildExtension zips the whole repo minus its own excludes. CI definitions are noise in an
+// installed extension; ghidra_scripts and tools are kept, since the scripts show up in
+// Ghidra's Script Manager and the tools are referenced by the docs.
+tasks.named('buildExtension') {
+    exclude '.github/**'
+    exclude '.forgejo/**'
+    exclude 'dist/**'
 }
