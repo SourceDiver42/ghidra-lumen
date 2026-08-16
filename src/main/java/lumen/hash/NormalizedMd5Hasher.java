@@ -237,6 +237,13 @@ public final class NormalizedMd5Hasher implements FunctionHasher {
             if (to == null || to.isStackAddress() || to.isRegisterAddress()) {
                 continue;
             }
+            // A reference says where the operand points, not that the address is written in
+            // the instruction. "mov [rcx+rax*1], rdx" gets a reference Ghidra worked out
+            // from context, but its bytes hold only a tiny displacement; masking them
+            // destroys information IDA keeps. Mask only when the address is really encoded.
+            if (!encodesAddress(instruction, operand, to)) {
+                continue;
+            }
             RefType type = ref.getReferenceType();
             if (type.isData() || type.isIndirect()) {
                 return true;
@@ -266,6 +273,24 @@ public final class NormalizedMd5Hasher implements FunctionHasher {
                 }
             } catch (Exception ignored) {
                 // Not a representable address in this space; plainly a constant.
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether this operand's bytes actually carry {@code target}, rather than merely
+     * referring to it. True for an Address operand (absolute or rip-relative, where Ghidra
+     * has already resolved the displacement) and for a scalar equal to the target offset.
+     */
+    private static boolean encodesAddress(Instruction instruction, int operand, Address target) {
+        for (Object obj : instruction.getOpObjects(operand)) {
+            if (obj instanceof Address) {
+                return true;
+            }
+            if (obj instanceof Scalar
+                    && ((Scalar) obj).getUnsignedValue() == target.getOffset()) {
+                return true;
             }
         }
         return false;
