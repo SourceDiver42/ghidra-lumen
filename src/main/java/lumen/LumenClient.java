@@ -63,15 +63,14 @@ class LumenClient {
     /**
      * Pull function metadata for the given list of functions.
      *
-     * @param arch  0 = 32-bit, 1 = 64-bit
      * @param infos one entry per function; the order is preserved in the result
      * @return list aligned with infos; check PulledFunction.found for each entry
      */
-    List<PulledFunction> pullFunctions(int arch, List<FunctionInfo> infos) throws Exception {
+    List<PulledFunction> pullFunctions(List<FunctionInfo> infos) throws Exception {
         List<byte[]> hashes = new java.util.ArrayList<>(infos.size());
         for (FunctionInfo fi : infos) hashes.add(fi.hash);
 
-        byte[] payload = LumenProtocol.buildPullMD(arch, hashes);
+        byte[] payload = LumenProtocol.buildPullMD(hashes);
         LumenProtocol.writeFrame(out, LumenProtocol.RPC_PULL_MD, payload);
 
         byte[] response = LumenProtocol.readFrame(in);

@@ -1,25 +1,36 @@
 package lumen;
 
+import lumen.ida.IdaReader;
+
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
  * Lumen/Lumina binary protocol implementation.
  *
- * Wire format verified against naim94a/lumen (Rust reference implementation):
+ * Wire format verified against naim94a/lumen (Rust reference implementation)
+ * and ubcctf/lumina_structs (reversed directly from ida64.dll):
  *   https://github.com/naim94a/lumen
+ *   https://github.com/ubcctf/lumina_structs
  *
  * Frame layout: [u32_BE length][u8 opcode][payload bytes]
  *
  * pack_dd encoding (variable-length u32):
+ *   0x00-0x7F          → 1 byte:  0xxxxxxx
+ *   0x80-0x3FFF        → 2 bytes: 10xxxxxx yyyyyyyy  (big-endian 14-bit)
+ *   0x4000-0x1FFFFFFF  → 4 bytes: 110xxxxx YY ZZ WW  (big-endian 29-bit)
+ *   0x20000000-MAX     → 5 bytes: 0xFF AA BB CC DD   (big-endian 32-bit after marker)
+ *
+ * pack_dw encoding (variable-length u16):
  *   0x00-0x7F        → 1 byte:  0xxxxxxx
  *   0x80-0x3FFF      → 2 bytes: 10xxxxxx yyyyyyyy  (big-endian 14-bit)
- *   0x4000-0x1FFFFF  → 4 bytes: 0xC0 XX YY ZZ      (big-endian 24-bit after marker)
- *   0x200000-MAX     → 5 bytes: 0xFF AA BB CC DD   (big-endian 32-bit after marker)
+ *   0x4000-0xFFFF    → 3 bytes: 0xFF XX YY         (big-endian 16-bit after marker)
  *
- * pack_dq: two pack_dd values — high 32 bits first, then low 32 bits.
+ * pack_dq: two pack_dd values — LOW 32 bits first, then high 32 bits.
+ *
+ * Signed 64-bit values (metadata blob only) are pack_dq of (value + 1).
  *
  * String: UTF-8 bytes + NUL terminator.
  * Bytes:  pack_dd(length) + raw bytes.
@@ -37,6 +48,22 @@ class LumenProtocol {
     static final byte RPC_PULL_MD_RES= 0x0F;
     static final byte RPC_PUSH_MD    = 0x10;
     static final byte RPC_PUSH_MD_RES= 0x11;
+
+    // Per-function status codes in RPC_PULL_MD_RES
+    static final long RES_OK        = 0L;
+    static final long RES_ADDED     = 1L;
+    static final long RES_BADPTN    = 0xFFFFFFFDL;
+    static final long RES_NOT_FOUND = 0xFFFFFFFEL;
+    static final long RES_ERROR     = 0xFFFFFFFFL;
+
+    /** func_sig_t pattern type. 0 = PAT_TYPE_UNKNOWN, 1 = PAT_TYPE_MD5. */
+    static final int PAT_TYPE_MD5 = 1;
+
+    /**
+     * RPC_PULL_MD flags. Bit 0 asks the server for metadata that may be applied;
+     * IDA discards the whole response when it is clear.
+     */
+    static final int PULL_FLAG_APPLY = 1;
 
     // -------------------------------------------------------------------------
     // Frame I/O
@@ -101,8 +128,8 @@ class LumenProtocol {
         } else if (v <= 0x3FFFL) {
             out.write((int) (0x80 | ((v >> 8) & 0x3F)));
             out.write((int) (v & 0xFF));
-        } else if (v <= 0x1FFFFFL) {
-            out.write(0xC0);
+        } else if (v <= 0x1FFFFFFFL) {
+            out.write((int) (0xC0 | ((v >> 24) & 0x1F)));
             out.write((int) ((v >> 16) & 0xFF));
             out.write((int) ((v >>  8) & 0xFF));
             out.write((int) ( v        & 0xFF));
@@ -115,44 +142,33 @@ class LumenProtocol {
         }
     }
 
-    static long unpackDD(DataInputStream in) throws IOException {
-        int msb = in.readUnsignedByte();
-        if ((msb & 0x80) == 0) {
-            return msb;
+    // -------------------------------------------------------------------------
+    // pack_dw / pack_dq
+    // -------------------------------------------------------------------------
+
+    static void packDW(ByteArrayOutputStream out, int v) {
+        v &= 0xFFFF;
+        if (v <= 0x7F) {
+            out.write(v);
+        } else if (v <= 0x3FFF) {
+            out.write(0x80 | ((v >> 8) & 0x3F));
+            out.write(v & 0xFF);
+        } else {
+            out.write(0xFF);
+            out.write((v >> 8) & 0xFF);
+            out.write( v       & 0xFF);
         }
-        if ((msb & 0x40) == 0) {
-            // 10xxxxxx yyyyyyyy → 14-bit value
-            int b1 = in.readUnsignedByte();
-            return ((long) (msb & 0x3F) << 8) | b1;
-        }
-        if ((msb & 0x20) == 0) {
-            // 0xC0 + 3 bytes → 24-bit (msb contributes 5 zero bits for standard 0xC0 marker)
-            int b1 = in.readUnsignedByte();
-            int b2 = in.readUnsignedByte();
-            int b3 = in.readUnsignedByte();
-            return ((long) (msb & 0x1F) << 24) | ((long) b1 << 16) | ((long) b2 << 8) | b3;
-        }
-        // 0xFF + 4 bytes → 32-bit
-        int b1 = in.readUnsignedByte();
-        int b2 = in.readUnsignedByte();
-        int b3 = in.readUnsignedByte();
-        int b4 = in.readUnsignedByte();
-        return ((long) b1 << 24) | ((long) b2 << 16) | ((long) b3 << 8) | b4;
     }
 
-    // -------------------------------------------------------------------------
-    // pack_dq / unpack_dq  (u64 = high pack_dd + low pack_dd)
-    // -------------------------------------------------------------------------
-
+    /** Low 32 bits first, then high — this is the order IDA's pack_dq uses. */
     static void packDQ(ByteArrayOutputStream out, long v) {
-        packDD(out, (v >>> 32) & 0xFFFFFFFFL);
         packDD(out, v & 0xFFFFFFFFL);
+        packDD(out, (v >>> 32) & 0xFFFFFFFFL);
     }
 
-    static long unpackDQ(DataInputStream in) throws IOException {
-        long high = unpackDD(in);
-        long low  = unpackDD(in);
-        return (high << 32) | (low & 0xFFFFFFFFL);
+    /** Signed 64-bit as used in the metadata blob: pack_dq of (v + 1). */
+    static void packSDQ(ByteArrayOutputStream out, long v) {
+        packDQ(out, v + 1);
     }
 
     // -------------------------------------------------------------------------
@@ -164,30 +180,11 @@ class LumenProtocol {
         try { out.write(data); } catch (IOException ignored) {}
     }
 
-    static byte[] readBytes(DataInputStream in) throws IOException {
-        long len = unpackDD(in);
-        if (len < 0 || len > 200L * 1024 * 1024) {
-            throw new IOException("Invalid byte field length: " + len);
-        }
-        byte[] data = new byte[(int) len];
-        in.readFully(data);
-        return data;
-    }
-
     static void writeCStr(ByteArrayOutputStream out, String s) {
         try {
-            out.write(s.getBytes("UTF-8"));
+            out.write(s.getBytes(StandardCharsets.UTF_8));
             out.write(0);
         } catch (IOException ignored) {}
-    }
-
-    static String readCStr(DataInputStream in) throws IOException {
-        ByteArrayOutputStream buf = new ByteArrayOutputStream();
-        int b;
-        while ((b = in.readUnsignedByte()) != 0) {
-            buf.write(b);
-        }
-        return buf.toString("UTF-8");
     }
 
     // -------------------------------------------------------------------------
@@ -216,17 +213,20 @@ class LumenProtocol {
     /**
      * Build RPC_PULL_MD payload.
      *
-     * @param arch   0 = 32-bit, 1 = 64-bit
+     * The leading field is a flags word, not an architecture selector as it was
+     * previously labelled here: IDA discards the entire response unless bit 0 is set.
+     * The array that follows selects which metadata keys to return; empty means all.
+     *
      * @param hashes one MD5 fingerprint per function
      */
-    static byte[] buildPullMD(int arch, List<byte[]> hashes) {
+    static byte[] buildPullMD(List<byte[]> hashes) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        packDD(out, arch);           // unk0 (architecture)
-        packDD(out, 0);              // unk1: empty u32 array
-        packDD(out, hashes.size());  // funcs array length
+        packDD(out, PULL_FLAG_APPLY);  // flags
+        packDD(out, 0);                // requested metadata keys: empty = all
+        packDD(out, hashes.size());    // funcs array length
         for (byte[] hash : hashes) {
-            packDD(out, 0);          // PullMetadataFunc.unk0
-            writeBytes(out, hash);   // PullMetadataFunc.mb_hash
+            packDD(out, PAT_TYPE_MD5); // func_sig_t.version
+            writeBytes(out, hash);     // func_sig_t data (the MD5 fingerprint)
         }
         return out.toByteArray();
     }
@@ -239,31 +239,31 @@ class LumenProtocol {
      * We reconstruct a full list aligned with the original query list.
      */
     static List<PulledFunction> parsePullMDResult(byte[] payload) throws IOException {
-        DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload));
+        IdaReader in = new IdaReader(payload);
 
-        long statusCount = unpackDD(in);
-        long[] statuses = new long[(int) statusCount];
+        int statusCount = in.ddInt();
+        long[] statuses = new long[statusCount];
         for (int i = 0; i < statusCount; i++) {
-            statuses[i] = unpackDD(in);
+            statuses[i] = in.dd();
         }
 
-        long funcCount = unpackDD(in);
-        List<PulledFunction> found = new ArrayList<>((int) funcCount);
+        int funcCount = in.ddInt();
+        List<PulledFunction> found = new ArrayList<>(funcCount);
         for (int i = 0; i < funcCount; i++) {
             PulledFunction pf = new PulledFunction();
-            pf.name       = readCStr(in);
-            pf.length     = unpackDD(in);
-            pf.metadata   = readBytes(in);
-            pf.popularity = unpackDD(in);
+            pf.name       = in.cstr();
+            pf.length     = in.dd();
+            pf.metadata   = in.varBytes();
+            pf.popularity = in.dd();
             pf.found      = true;
             found.add(pf);
         }
 
         // Align results to query count
-        List<PulledFunction> results = new ArrayList<>((int) statusCount);
+        List<PulledFunction> results = new ArrayList<>(statusCount);
         int foundIdx = 0;
         for (int i = 0; i < statusCount; i++) {
-            if (statuses[i] == 0 && foundIdx < found.size()) {
+            if (statuses[i] == RES_OK && foundIdx < found.size()) {
                 results.add(found.get(foundIdx++));
             } else {
                 PulledFunction pf = new PulledFunction();
@@ -297,8 +297,8 @@ class LumenProtocol {
             writeCStr(out, fi.name);                  // PushMetadataFunc.name
             packDD(out, fi.length);                   // func_len
             writeBytes(out, fi.metadata != null ? fi.metadata : new byte[0]); // func_data
-            packDD(out, 0);                           // unk2
-            writeBytes(out, fi.hash);                 // hash
+            packDD(out, PAT_TYPE_MD5);                // func_sig_t.version
+            writeBytes(out, fi.hash);                 // func_sig_t data
         }
         packDD(out, 0);                               // unk1: empty u64 array
         return out.toByteArray();
@@ -309,11 +309,11 @@ class LumenProtocol {
      * Returns one status per pushed function: 0 = already existed, 1 = new.
      */
     static long[] parsePushMDResult(byte[] payload) throws IOException {
-        DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload));
-        long count = unpackDD(in);
-        long[] statuses = new long[(int) count];
+        IdaReader in = new IdaReader(payload);
+        int count = in.ddInt();
+        long[] statuses = new long[count];
         for (int i = 0; i < count; i++) {
-            statuses[i] = unpackDD(in);
+            statuses[i] = in.dd();
         }
         return statuses;
     }
@@ -321,9 +321,9 @@ class LumenProtocol {
     /** Parse RPC_FAIL payload into a human-readable message. */
     static String parseFailMessage(byte[] payload) {
         try {
-            DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload));
-            long code = unpackDD(in);
-            String msg = readCStr(in);
+            IdaReader in = new IdaReader(payload);
+            long code = in.dd();
+            String msg = in.cstr();
             return "Error " + code + ": " + msg;
         } catch (IOException e) {
             return "Unknown error (could not parse FAIL payload)";
