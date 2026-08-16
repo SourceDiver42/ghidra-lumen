@@ -7,8 +7,8 @@ class FunctionInfo {
     final Address address;
     final String name;
     final long length;   // byte count of function body
-    final byte[] hash;   // MD5 fingerprint of function bytes
-    byte[] metadata;     // serialized func_data payload (may be null/empty)
+    final byte[] hash;   // fingerprint of function bytes, see lumen.hash.FunctionHasher
+    byte[] metadata;     // serialized func_data payload; empty until an encoder exists
 
     FunctionInfo(Address address, String name, long length, byte[] hash) {
         this.address = address;
@@ -16,5 +16,9 @@ class FunctionInfo {
         this.length = length;
         this.hash = hash;
         this.metadata = new byte[0];
+    }
+
+    void setMetadata(byte[] metadata) {
+        this.metadata = metadata != null ? metadata : new byte[0];
     }
 }
