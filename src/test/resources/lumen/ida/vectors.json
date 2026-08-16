@@ -1,0 +1,922 @@
+{
+ "metadata": [
+  {
+   "expect": {
+    "extraComments": [],
+    "frame": null,
+    "funcComment": "hello world",
+    "funcRepeatableComment": null,
+    "insnComments": [],
+    "insnRepeatableComments": [],
+    "operandReprs": [],
+    "stackPoints": [],
+    "vdElapsed": null
+   },
+   "hex": "030b68656c6c6f20776f726c64",
+   "name": "func_cmt",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "extraComments": [],
+    "frame": null,
+    "funcComment": null,
+    "funcRepeatableComment": "repeat me",
+    "insnComments": [],
+    "insnRepeatableComments": [],
+    "operandReprs": [],
+    "stackPoints": [],
+    "vdElapsed": null
+   },
+   "hex": "0409726570656174206d65",
+   "name": "func_repcmt",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "extraComments": [],
+    "frame": null,
+    "funcComment": null,
+    "funcRepeatableComment": null,
+    "insnComments": [
+     {
+      "offset": 4,
+      "text": "first"
+     },
+     {
+      "offset": 9,
+      "text": "second"
+     },
+     {
+      "offset": 40,
+      "text": "third"
+     }
+    ],
+    "insnRepeatableComments": [],
+    "operandReprs": [],
+    "stackPoints": [],
+    "vdElapsed": null
+   },
+   "hex": "0517000405666972737405067365636f6e641f057468697264",
+   "name": "insn_cmt_ascending",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "extraComments": [],
+    "frame": null,
+    "funcComment": null,
+    "funcRepeatableComment": null,
+    "insnComments": [
+     {
+      "offset": 10,
+      "text": "a"
+     },
+     {
+      "offset": 20,
+      "text": "b"
+     },
+     {
+      "offset": 5,
+      "text": "c"
+     },
+     {
+      "offset": 7,
+      "text": "d"
+     }
+    ],
+    "insnRepeatableComments": [],
+    "operandReprs": [],
+    "stackPoints": [],
+    "vdElapsed": null
+   },
+   "hex": "050f000a01610a01620000050163020164",
+   "name": "insn_cmt_reset",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "extraComments": [],
+    "frame": null,
+    "funcComment": null,
+    "funcRepeatableComment": null,
+    "insnComments": [
+     {
+      "offset": 100,
+      "text": "x"
+     },
+     {
+      "offset": 1,
+      "text": "y"
+     },
+     {
+      "offset": 50,
+      "text": "z"
+     },
+     {
+      "offset": 2,
+      "text": "w"
+     }
+    ],
+    "insnRepeatableComments": [],
+    "operandReprs": [],
+    "stackPoints": [],
+    "vdElapsed": null
+   },
+   "hex": "051100640178000001017931017a0000020177",
+   "name": "insn_cmt_repeated_reset",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "extraComments": [],
+    "frame": null,
+    "funcComment": null,
+    "funcRepeatableComment": null,
+    "insnComments": [],
+    "insnRepeatableComments": [
+     {
+      "offset": 0,
+      "text": "rep0"
+     },
+     {
+      "offset": 12,
+      "text": "rep12"
+     }
+    ],
+    "operandReprs": [],
+    "stackPoints": [],
+    "vdElapsed": null
+   },
+   "hex": "060e000004726570300c057265703132",
+   "name": "insn_repcmt",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "extraComments": [
+     {
+      "anterior": "ante",
+      "offset": 0,
+      "posterior": ""
+     },
+     {
+      "anterior": "",
+      "offset": 16,
+      "posterior": "post"
+     },
+     {
+      "anterior": "both-a",
+      "offset": 32,
+      "posterior": "both-p"
+     }
+    ],
+    "frame": null,
+    "funcComment": null,
+    "funcRepeatableComment": null,
+    "insnComments": [],
+    "insnRepeatableComments": [],
+    "operandReprs": [],
+    "stackPoints": [],
+    "vdElapsed": null
+   },
+   "hex": "071e000004616e746500100004706f73741006626f74682d6106626f74682d70",
+   "name": "extra_cmt",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "extraComments": [],
+    "frame": null,
+    "funcComment": null,
+    "funcRepeatableComment": null,
+    "insnComments": [],
+    "insnRepeatableComments": [],
+    "operandReprs": [],
+    "stackPoints": [
+     {
+      "offset": 3,
+      "spd": -8
+     },
+     {
+      "offset": 11,
+      "spd": -16
+     },
+     {
+      "offset": 20,
+      "spd": 8
+     }
+    ],
+    "vdElapsed": null
+   },
+   "hex": "081a0003fffffffff9ffffffffff08fffffffff1ffffffffff090900",
+   "name": "stkpnts",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "extraComments": [],
+    "frame": {
+     "argSize": 0,
+     "localSize": 32,
+     "savedRegs": 8,
+     "vars": [
+      {
+       "comment": null,
+       "hasOffset": true,
+       "hasSize": true,
+       "name": "var_8",
+       "offset": 24,
+       "repeatableComment": null,
+       "size": 4,
+       "type": null
+      },
+      {
+       "comment": null,
+       "hasOffset": true,
+       "hasSize": false,
+       "name": "arg_0",
+       "offset": 40,
+       "repeatableComment": null,
+       "size": 0,
+       "type": null
+      }
+     ]
+    },
+    "funcComment": null,
+    "funcRepeatableComment": null,
+    "insnComments": [],
+    "insnRepeatableComments": [],
+    "operandReprs": [],
+    "stackPoints": [],
+    "vdElapsed": null
+   },
+   "hex": "091a210001000802517661725f380019000500116172675f30002900",
+   "name": "frame_basic",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "extraComments": [],
+    "frame": {
+     "argSize": 4,
+     "localSize": 16,
+     "savedRegs": 4,
+     "vars": [
+      {
+       "comment": "loop counter",
+       "hasOffset": true,
+       "hasSize": false,
+       "name": "counter",
+       "offset": 12,
+       "repeatableComment": "shared",
+       "size": 0,
+       "type": null
+      }
+     ]
+    },
+    "funcComment": null,
+    "funcRepeatableComment": null,
+    "insnComments": [],
+    "insnRepeatableComments": [],
+    "operandReprs": [],
+    "stackPoints": [],
+    "vdElapsed": null
+   },
+   "hex": "09251100050004011d636f756e746572006c6f6f7020636f756e74657200736861726564000d00",
+   "name": "frame_with_comments",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "extraComments": [],
+    "frame": {
+     "argSize": 0,
+     "localSize": 0,
+     "savedRegs": 0,
+     "vars": []
+    },
+    "funcComment": null,
+    "funcRepeatableComment": null,
+    "insnComments": [],
+    "insnRepeatableComments": [],
+    "operandReprs": [],
+    "stackPoints": [],
+    "vdElapsed": null
+   },
+   "hex": "0906010001000000",
+   "name": "frame_empty",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "extraComments": [],
+    "frame": null,
+    "funcComment": null,
+    "funcRepeatableComment": null,
+    "insnComments": [],
+    "insnRepeatableComments": [],
+    "operandReprs": [
+     {
+      "flags": 5,
+      "offset": 6,
+      "op1": {
+       "base": 0,
+       "flags": 16,
+       "target": 4198400,
+       "tdelta": 0
+      },
+      "op2": null
+     }
+    ],
+    "stackPoints": [],
+    "vdElapsed": null
+   },
+   "hex": "0a0d000605c0401001000100010010",
+   "name": "oprepr",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "extraComments": [],
+    "frame": null,
+    "funcComment": null,
+    "funcRepeatableComment": null,
+    "insnComments": [],
+    "insnRepeatableComments": [],
+    "operandReprs": [],
+    "stackPoints": [],
+    "vdElapsed": 1234
+   },
+   "hex": "020384d200",
+   "name": "vd_elapsed",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "extraComments": [],
+    "frame": {
+     "argSize": 0,
+     "localSize": 32,
+     "savedRegs": 8,
+     "vars": [
+      {
+       "comment": null,
+       "hasOffset": true,
+       "hasSize": false,
+       "name": "v",
+       "offset": 16,
+       "repeatableComment": null,
+       "size": 0,
+       "type": null
+      }
+     ]
+    },
+    "funcComment": "combined",
+    "funcRepeatableComment": null,
+    "insnComments": [
+     {
+      "offset": 4,
+      "text": "note"
+     }
+    ],
+    "insnRepeatableComments": [],
+    "operandReprs": [],
+    "stackPoints": [],
+    "vdElapsed": null
+   },
+   "hex": "0308636f6d62696e656405070004046e6f7465090b2100010008011176001100",
+   "name": "multi_chunk",
+   "source": "lumina_structs"
+  }
+ ],
+ "tinfo": [
+  {
+   "expect": {
+    "base": "BT_INT",
+    "flags": 0,
+    "mod": 0
+   },
+   "hex": "07",
+   "name": "int",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_INT",
+    "flags": 2,
+    "mod": 0
+   },
+   "hex": "27",
+   "name": "unsigned_int",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_INT",
+    "flags": 1,
+    "mod": 0
+   },
+   "hex": "17",
+   "name": "signed_int",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_INT8",
+    "flags": 3,
+    "mod": 0
+   },
+   "hex": "32",
+   "name": "char",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_INT8",
+    "flags": 0,
+    "mod": 0
+   },
+   "hex": "02",
+   "name": "int8",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_INT64",
+    "flags": 2,
+    "mod": 0
+   },
+   "hex": "25",
+   "name": "uint64",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_INT128",
+    "flags": 0,
+    "mod": 0
+   },
+   "hex": "06",
+   "name": "int128",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_BOOL",
+    "flags": 0,
+    "mod": 0
+   },
+   "hex": "08",
+   "name": "bool",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_FLOAT",
+    "flags": 0,
+    "mod": 0
+   },
+   "hex": "09",
+   "name": "float",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_FLOAT",
+    "flags": 1,
+    "mod": 0
+   },
+   "hex": "19",
+   "name": "double",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_FLOAT",
+    "flags": 2,
+    "mod": 0
+   },
+   "hex": "29",
+   "name": "long_double",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_VOID",
+    "flags": 0,
+    "mod": 0
+   },
+   "hex": "01",
+   "name": "void",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_INT",
+    "flags": 0,
+    "mod": 1
+   },
+   "hex": "47",
+   "name": "const_int",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_INT",
+    "flags": 0,
+    "mod": 2
+   },
+   "hex": "87",
+   "name": "volatile_int",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_PTR",
+    "flags": 0,
+    "mod": 0,
+    "ptrsize": 0,
+    "target": {
+     "base": "BT_VOID",
+     "flags": 0,
+     "mod": 0
+    }
+   },
+   "hex": "0a01",
+   "name": "ptr_void",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_PTR",
+    "flags": 0,
+    "mod": 0,
+    "ptrsize": 0,
+    "target": {
+     "base": "BT_INT8",
+     "flags": 3,
+     "mod": 0
+    }
+   },
+   "hex": "0a32",
+   "name": "ptr_char",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_PTR",
+    "flags": 0,
+    "mod": 0,
+    "ptrsize": 0,
+    "target": {
+     "base": "BT_PTR",
+     "flags": 0,
+     "mod": 0,
+     "ptrsize": 0,
+     "target": {
+      "base": "BT_INT",
+      "flags": 0,
+      "mod": 0
+     }
+    }
+   },
+   "hex": "0a0a07",
+   "name": "ptr_ptr_int",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_ARRAY",
+    "base_index": 0,
+    "elem": {
+     "base": "BT_INT",
+     "flags": 0,
+     "mod": 0
+    },
+    "flags": 1,
+    "mod": 0,
+    "n": 4
+   },
+   "hex": "1b0507",
+   "name": "array_int_4",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_ARRAY",
+    "base_index": 0,
+    "elem": {
+     "base": "BT_INT8",
+     "flags": 3,
+     "mod": 0
+    },
+    "flags": 1,
+    "mod": 0,
+    "n": 16
+   },
+   "hex": "1b1132",
+   "name": "array_char_16",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_ARRAY",
+    "base_index": 0,
+    "elem": {
+     "base": "BT_PTR",
+     "flags": 0,
+     "mod": 0,
+     "ptrsize": 0,
+     "target": {
+      "base": "BT_INT",
+      "flags": 0,
+      "mod": 0
+     }
+    },
+    "flags": 1,
+    "mod": 0,
+    "n": 2
+   },
+   "hex": "1b030a07",
+   "name": "array_ptr_int_2",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_PTR",
+    "flags": 0,
+    "mod": 0,
+    "ptrsize": 0,
+    "target": {
+     "args": [],
+     "argsUnknown": false,
+     "base": "BT_FUNC",
+     "cc": "CM_CC_VOIDARG",
+     "flags": 0,
+     "mod": 0,
+     "ret": {
+      "base": "BT_INT",
+      "flags": 0,
+      "mod": 0
+     },
+     "varargs": false
+    }
+   },
+   "hex": "0a0c2007",
+   "name": "ptr_to_func",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "args": [
+     {
+      "name": null,
+      "type": {
+       "base": "BT_INT",
+       "flags": 0,
+       "mod": 0
+      }
+     },
+     {
+      "name": null,
+      "type": {
+       "base": "BT_PTR",
+       "flags": 0,
+       "mod": 0,
+       "ptrsize": 0,
+       "target": {
+        "base": "BT_INT8",
+        "flags": 3,
+        "mod": 0
+       }
+      }
+     }
+    ],
+    "argsUnknown": false,
+    "base": "BT_FUNC",
+    "cc": "CM_CC_CDECL",
+    "flags": 0,
+    "mod": 0,
+    "ret": {
+     "base": "BT_INT",
+     "flags": 0,
+     "mod": 0
+    },
+    "varargs": false
+   },
+   "hex": "0c300703070a32",
+   "name": "func_cdecl_int_charptr",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "args": [],
+    "argsUnknown": false,
+    "base": "BT_FUNC",
+    "cc": "CM_CC_VOIDARG",
+    "flags": 0,
+    "mod": 0,
+    "ret": {
+     "base": "BT_INT",
+     "flags": 0,
+     "mod": 0
+    },
+    "varargs": false
+   },
+   "hex": "0c2007",
+   "name": "func_voidarg",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "args": [],
+    "argsUnknown": true,
+    "base": "BT_FUNC",
+    "cc": "CM_CC_STDCALL",
+    "flags": 0,
+    "mod": 0,
+    "ret": {
+     "base": "BT_VOID",
+     "flags": 0,
+     "mod": 0
+    },
+    "varargs": false
+   },
+   "hex": "0c500101",
+   "name": "func_stdcall_void",
+   "source": "manual"
+  },
+  {
+   "expect": {
+    "args": [],
+    "argsUnknown": false,
+    "base": "BT_FUNC",
+    "cc": "CM_CC_ELLIPSIS",
+    "flags": 0,
+    "mod": 0,
+    "ret": {
+     "base": "BT_INT",
+     "flags": 0,
+     "mod": 0
+    },
+    "varargs": true
+   },
+   "hex": "0c400701",
+   "name": "func_ellipsis",
+   "source": "manual"
+  },
+  {
+   "expect": {
+    "args": [
+     {
+      "loc": "reg1",
+      "name": null,
+      "type": {
+       "base": "BT_INT",
+       "flags": 0,
+       "mod": 0
+      }
+     }
+    ],
+    "argsUnknown": false,
+    "base": "BT_FUNC",
+    "cc": "CM_CC_SPECIAL",
+    "flags": 0,
+    "mod": 0,
+    "ret": {
+     "base": "BT_INT",
+     "flags": 0,
+     "mod": 0
+    },
+    "retloc": "reg0",
+    "varargs": false
+   },
+   "hex": "0cf00701020702",
+   "name": "func_usercall",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_COMPLEX",
+    "flags": 3,
+    "mod": 0,
+    "name": "FILE",
+    "ordinal": false
+   },
+   "hex": "3d0546494c45",
+   "name": "typedef_FILE",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_COMPLEX",
+    "flags": 3,
+    "mod": 0,
+    "name": "size_t",
+    "ordinal": false
+   },
+   "hex": "3d0773697a655f74",
+   "name": "typedef_size_t",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_BITFIELD",
+    "bits": 3,
+    "flags": 2,
+    "mod": 0,
+    "unsigned": false
+   },
+   "hex": "2e07",
+   "name": "bitfield_i32_3",
+   "source": "lumina_structs"
+  },
+  {
+   "expect": {
+    "base": "BT_BITFIELD",
+    "bits": 5,
+    "flags": 3,
+    "mod": 0,
+    "unsigned": false
+   },
+   "hex": "3e0b",
+   "name": "bitfield_u64_5",
+   "source": "lumina_structs"
+  }
+ ],
+ "typeinfoChunks": [
+  {
+   "expect": {
+    "isAuto": false,
+    "paramNames": [
+     "a",
+     "b"
+    ],
+    "prototype": {
+     "args": [
+      {
+       "name": "a",
+       "type": {
+        "base": "BT_INT",
+        "flags": 0,
+        "mod": 0
+       }
+      },
+      {
+       "name": "b",
+       "type": {
+        "base": "BT_PTR",
+        "flags": 0,
+        "mod": 0,
+        "ptrsize": 0,
+        "target": {
+         "base": "BT_INT8",
+         "flags": 3,
+         "mod": 0
+        }
+       }
+      }
+     ],
+     "argsUnknown": false,
+     "base": "BT_FUNC",
+     "cc": "CM_CC_CDECL",
+     "flags": 0,
+     "mod": 0,
+     "ret": {
+      "base": "BT_INT",
+      "flags": 0,
+      "mod": 0
+     },
+     "varargs": false
+    }
+   },
+   "hex": "010d000c300703070a320002610262",
+   "name": "typeinfo_two_named_params",
+   "source": "manual"
+  },
+  {
+   "expect": {
+    "isAuto": true,
+    "paramNames": [],
+    "prototype": {
+     "args": [],
+     "argsUnknown": false,
+     "base": "BT_FUNC",
+     "cc": "CM_CC_VOIDARG",
+     "flags": 0,
+     "mod": 0,
+     "ret": {
+      "base": "BT_VOID",
+      "flags": 0,
+      "mod": 0
+     },
+     "varargs": false
+    }
+   },
+   "hex": "0105010c200100",
+   "name": "typeinfo_auto_no_params",
+   "source": "manual"
+  }
+ ]
+}

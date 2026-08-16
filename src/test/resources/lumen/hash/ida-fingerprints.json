@@ -1,0 +1,87 @@
+{
+  "_comment": [
+    "Fingerprints IDA 9.1 itself computed, captured by pushing a binary to a local Lumina",
+    "server and reading them back out of its database. These are ground truth: the",
+    "normalized-md5 hasher must keep reproducing them exactly.",
+    "",
+    "All six match as of 2026-08-16. Getting there took three fixes, each to an over-reach",
+    "in this project's own code rather than to a gap:",
+    "  1. an import-name/string term folded into the digest -- our invention, not IDA's;",
+    "  2. stack references treated as memory references, masking bytes IDA keeps;",
+    "  3. iterating Ghidra's getBody() address set, which omits the alignment padding IDA",
+    "     includes -- the hash must cover the contiguous span from entry to end.",
+    "",
+    "ghidra_scripts/LumenHashReport.java verifies these on every run and reports regressions.",
+    "It creates the .patate functions itself, since Ghidra does not disassemble that section."
+  ],
+  "binary": {
+    "note": "non-PIE x86-64 ELF, custom .patate section holding the non-library functions",
+    "ida_version": "9.1"
+  },
+  "functions": [
+    {
+      "address": "00465420",
+      "ida_name": "tedting",
+      "ghidra_name": "FUN_00465420",
+      "ida_len": 24,
+      "ghidra_len": 24,
+      "ida_fingerprint": "183eb1a83727c93dce811742ba046d6a",
+      "expect_normalized_md5": "183eb1a83727c93dce811742ba046d6a",
+      "status": "MATCH"
+    },
+    {
+      "address": "00465438",
+      "ida_name": "",
+      "ghidra_name": "FUN_00465438",
+      "ida_len": 24,
+      "ghidra_len": 24,
+      "ida_fingerprint": "149f43baf81f2965b75a9553255334a5",
+      "expect_normalized_md5": "149f43baf81f2965b75a9553255334a5",
+      "status": "MATCH"
+    },
+    {
+      "address": "00401090",
+      "ida_name": "_start",
+      "ghidra_name": "_start",
+      "ida_len": 38,
+      "ghidra_len": 38,
+      "ida_fingerprint": "cc82aa1f46ad93b88db728b49847e58b",
+      "status": "MATCH",
+      "note": "Matched once stack references stopped triggering masking; 'push rsp' carries a DATA reference to a stack address, which is not layout-dependent.",
+      "expect_normalized_md5": "cc82aa1f46ad93b88db728b49847e58b"
+    },
+    {
+      "address": "00401100",
+      "ida_name": "register_tm_clones",
+      "ghidra_name": "register_tm_clones",
+      "ida_len": 49,
+      "ghidra_len": 49,
+      "ida_fingerprint": "337364cbfcd7d70820cfa07eea637119",
+      "status": "MATCH",
+      "note": "Matched once the non-IDA import-name/string term was removed.",
+      "expect_normalized_md5": "337364cbfcd7d70820cfa07eea637119"
+    },
+    {
+      "address": "004010d0",
+      "ida_name": "deregister_tm_clones",
+      "ghidra_name": "deregister_tm_clones",
+      "ida_len": 33,
+      "ghidra_len": 31,
+      "ida_fingerprint": "ae82eea70dbdccb92aaa826e9859fb5a",
+      "status": "MATCH",
+      "note": "Matched once the hasher moved to the contiguous span from entry to end. Ghidra's getBody() omits the alignment padding IDA includes -- 2 byte(s) here.",
+      "expect_normalized_md5": "ae82eea70dbdccb92aaa826e9859fb5a"
+    },
+    {
+      "address": "00401140",
+      "ida_name": "__do_global_dtors_aux",
+      "ghidra_name": "__do_global_dtors_aux",
+      "ida_len": 33,
+      "ghidra_len": 32,
+      "ida_fingerprint": "60d161704833b98e7cc0c32465f4c0c0",
+      "status": "MATCH",
+      "note": "Matched once the hasher moved to the contiguous span from entry to end. Ghidra's getBody() omits the alignment padding IDA includes -- 1 byte(s) here.",
+      "expect_normalized_md5": "60d161704833b98e7cc0c32465f4c0c0"
+    }
+  ]
+}
