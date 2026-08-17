@@ -182,45 +182,47 @@ Two are available, selected by the **Fingerprint algorithm** setting.
 normalisation. Any difference in layout changes a displacement and so changes the
 fingerprint, which limits it to analyses of one binary.
 
-`normalized-md5` (`lumen.hash.NormalizedMd5Hasher`) **reproduces IDA's Lumina
-fingerprint.** Measured against IDA 9.1 on two binaries pushed from IDA to a local
-Lumina server:
-
-| Sample | Result |
-|---|---|
-| Small x86-64 ELF, 6 functions compared | **6/6** identical |
-| 5.6 MB PE32+, 532 functions analysed | **469** identical (88%), `raw-md5` control: **0** |
-
-The `raw-md5` control scoring exactly zero is what rules out coincidence — the
-normalisation is doing the work.
-
-The algorithm is
+`normalized-md5` (`lumen.hash.NormalizedMd5Hasher`) computes IDA's Lumina
+fingerprint. The algorithm is
 
 ```
 MD5(normalised_bytes || mask_bytes)
 ```
 
-over the **contiguous span** from the function's entry point to its end, including
-interior alignment padding — which is *not* the same as Ghidra's `getBody()` address
-set. A byte is masked when it belongs to an operand that depends on program layout:
-relocations, immediates resolving into program memory, rip-relative displacements,
-and calls or branches leaving the function. Kept: registers, small constants, branches
-within the function, stack references, and any operand made only of registers.
+over the contiguous span from the function's entry point to its end, including
+interior alignment padding -- which is *not* the same as Ghidra's `getBody()`
+address set. A byte is masked when it belongs to an operand that depends on
+program layout: relocations, immediates resolving into program memory,
+rip-relative displacements, and calls or branches leaving the function. Kept:
+registers, small constants, branches within the function, stack references, any
+operand made only of registers, and any operand whose reference target is not
+actually encoded in its bytes.
 
-That last exclusion is easy to miss. Ghidra attaches data references to register
-operands — `mov [rax], rcx` carries one on `rcx` — and masking on that basis corrupts
-the modrm byte IDA leaves alone. Fixing it moved the PE sample from 451 to 469.
+Measured against IDA 9.1, by analysing binaries in IDA, pushing them to a local
+Lumina server and comparing what it stored:
 
-Recorded fingerprints are in `src/test/resources/lumen/hash/ida-fingerprints.json`;
-`ghidra_scripts/LumenHashReport.java` re-verifies them on every run and flags
-regressions. `LumenHashSolver.java` and `LumenMaskDebug.java` exist for chasing the
-remainder: the first tries masking policies against known-correct answers, the second
-prints why each operand was or was not masked.
+| Sample | IDA functions | reproduced |
+|---|---|---|
+| small x86-64 ELF | 6 | **6 (100%)** |
+| antivm.exe, PE32+ | 537 | **472 (88%)** |
+| build_the_decrypt.exe, PE32+ | 1941 | **1334 (69%)** |
+| crackme.exe, PE32+ | 50 | **31 (62%)** |
+| **overall** | **2534** | **1843 (73%)** |
 
-About the remaining ~12%: some are functions IDA never pushed or bounded differently,
-which can never match. The rest are genuine masking differences, and they do not share
-a single cause — one function examined closely could not be explained by adding or
-removing any one operand field. Expect several small rules rather than one insight.
+`raw-md5` reproduces zero of them, which is what rules out coincidence.
+
+So this interoperates with IDA for roughly three functions in four, and the rate
+varies by binary. Do not read the 100% on the first sample as representative --
+it is six functions.
+
+**What the remainder is not.** Of 607 unmatched functions in the largest sample,
+396 have a length Ghidra also has, so they are the same function hashed
+differently; the other 211 have no Ghidra function of that length at all and are
+unreachable by any hashing change. Searching every combination of up to three
+masking decisions against a *known* IDA answer, on functions paired by length,
+reproduces none of them. Operand-masking rules are therefore not the missing
+piece. What remains untested is sub-byte mask granularity, wider span
+disagreements, and cases where Ghidra and IDA simply disassemble differently.
 
 **The collision behaviour comes with it.** On a stripped 467-function C++ binary,
 `normalized-md5` yields 424 distinct fingerprints (43 collisions) against `raw-md5`'s 465.
