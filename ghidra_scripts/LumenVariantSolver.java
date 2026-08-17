@@ -47,8 +47,15 @@ import java.util.Map;
 
 public class LumenVariantSolver extends GhidraScript {
 
-    private static final int SPAN_LO = -32;
-    private static final int SPAN_HI = 32;
+    /**
+     * Span sweep range. Deliberately wide: Ghidra can under-bound a function by hundreds of
+     * bytes when it fails to attach a tail, and a narrow sweep silently reports "no variant
+     * works" for exactly those cases.
+     */
+    private static int spanLo = -32;
+    private static int spanHi = 32;
+    /** Sweep only the known-good flag combination unless asked for the full matrix. */
+    private static boolean fullMatrix = false;
 
     @Override
     protected void run() throws Exception {
@@ -57,6 +64,16 @@ public class LumenVariantSolver extends GhidraScript {
             printerr("usage: LumenVariantSolver <pairs.txt>");
             return;
         }
+        for (String a : args) {
+            if (a.startsWith("--span=")) {
+                String[] r = a.substring(7).split(",");
+                spanLo = Integer.parseInt(r[0]);
+                spanHi = Integer.parseInt(r[1]);
+            }
+            fullMatrix |= "--full".equals(a);
+        }
+        println("span sweep " + spanLo + ".." + spanHi
+            + (fullMatrix ? ", full variant matrix" : ", byteMask+relocs+maskBlock only"));
         Map<String, Integer> winners = new LinkedHashMap<>();
         int solved = 0, unsolved = 0, missing = 0;
 
@@ -75,8 +92,9 @@ public class LumenVariantSolver extends GhidraScript {
             }
 
             String win = null;
-            for (int delta = SPAN_LO; delta <= SPAN_HI && win == null; delta++) {
-                for (int flags = 0; flags < 8 && win == null; flags++) {
+            for (int delta = spanLo; delta <= spanHi && win == null; delta++) {
+                for (int flags = fullMatrix ? 0 : 6; flags < 8 && win == null;
+                        flags += fullMatrix ? 1 : 8) {
                     boolean bitExact = (flags & 1) != 0;
                     boolean maskRelocs = (flags & 2) != 0;
                     boolean appendMask = (flags & 4) != 0;
